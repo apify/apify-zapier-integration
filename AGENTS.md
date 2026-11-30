@@ -162,28 +162,11 @@ exactly once:
   restarts it for the body. Running out throws `HaltedError`, the only error Autoreplay never
   replays.
 - The token goes only to `https://*.apify.actor`. The host comes from the Actor's `standbyUrl`, and
-  Custom path refuses a path with a host or scheme.
-- The Actor field becomes the `/v2/acts/<id>` path segment. `parseActorReference` turns
-  `username/name` into `username~name` and a Store or Console URL into an ID, then accepts only what
-  `isValidApiPathSegment` allows. Path parameters are percent-encoded and can't be `.` or `..`, but
-  aren't held to the ID format: each Actor defines its own.
-- Field keys are `path_<name>`, `query_<name>`, `body_<name>`, `bodyJson` and `custom*`. `perform`
-  reads only the chosen endpoint's keys, because Zapier keeps old values under "Extra Fields" and
-  sends them, and it refuses an endpoint that isn't in the Actor's current OpenAPI before sending.
-  OpenAPI defaults go into `placeholder`. Escape Actor-supplied text with `escapeMarkdown` before it
-  goes into `helpText`. It escapes backticks too, because renderers pair backtick runs differently
-  and text kept as inline code could end up a link.
-- OpenAPI numbers are text fields: Zapier turns text in an `integer` or `number` field into `0`
-  before `perform` sees it, so a typo would be sent as `0`.
-- An object with only `additionalProperties` is a key-value field when its values are text, numbers
-  or true/false, and each value is converted to that type; a blank number is left out, not sent as
-  `0`. Objects or arrays as values need a JSON text field.
-- While the editor loads fields, an Actor mapped from an earlier step is missing from `inputData`
-  and `inputDataRaw` is empty, so it looks like no Actor. Without an Actor the form still offers
-  Endpoint with only Custom path, which works for a mapped Actor.
-- The Actor dropdown (`serverActors` hidden trigger) lists `GET /v2/store` with
-  `category=SINGLE_TENANT_SERVER,MULTI_TENANT_SERVER` (`SERVER_ACTOR_STORE_CATEGORIES`) and pages it
-  by `offset`. The API returns Actors in either category.
+  **Path** refuses a path with a host or scheme.
+- The Actor field becomes the `/v2/acts/<id>` path segment, so `parseActorReference` maps an ID, `username~name`,
+  `username/name` or Store/Console URL to an ID that `isValidApiPathSegment` must allow.
+- **Endpoint** lists the default build's OpenAPI paths. `perform` refuses one no longer listed and
+  reads only its `path_<name>`/`query_<name>`/`body_<name>`/`bodyJson` fields. Pass Actor text through `escapeMarkdown` for `helpText`.
 - Tests mock every Server Actor request with nock and disable net connect for the suite. Never add a
   live call: each one costs money. They shorten the budget through `requestTiming`.
 
