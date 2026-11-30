@@ -153,6 +153,14 @@ describe('server actor', () => {
             expect(getErrorFromBody(null)).to.eql({});
             expect(getErrorFromBody(['a'])).to.eql({});
         });
+
+        it('cuts a long message to 1000 characters and a long type to 100 in a JSON body', () => {
+            const { message, type } = getErrorFromBody({ message: 'x'.repeat(100000), code: 'y'.repeat(5000) });
+            expect(message).to.have.lengthOf(1000);
+            expect(message.endsWith('…')).to.equal(true);
+            expect(type).to.have.lengthOf(100);
+            expect(getErrorFromBody({ error: { message: 'x'.repeat(5000) } }).message).to.have.lengthOf(1000);
+        });
     });
 
     describe('parseActorReference', () => {
