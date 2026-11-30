@@ -46,7 +46,7 @@ All HTTP goes through `z.request`, so the app-wide middleware in `src/request_he
 
 - `setApifyRequestHeaders` (`beforeRequest`) adds `Authorization: Bearer <access_token>` and
   `x-apify-integration-platform: zapier`, but only for hosts in `APIFY_HOSTS` (`api.apify.com`) and
-  for any `https://*.apify.actor` host (Web Fetch and other Server Actors). Add a host there if a new
+  any `https://*.apify.actor` host (Web Fetch and other Server Actors). Add a host there if a new
   endpoint needs the token.
 - `parseDataApiObject` unwraps the API's `{ data: ... }` envelope into `response.data`.
 - Both response middlewares return a Server Actor response (`request.serverActorRequest`) untouched;
