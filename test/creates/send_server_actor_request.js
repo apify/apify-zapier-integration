@@ -123,8 +123,8 @@ describe('send server actor request', () => {
             expect(endpointField).to.include({ required: true, altersDynamicFields: true });
             expect(endpointField.dependsOn).to.eql(['actorId']);
             expect(endpointField.choices).to.eql([
-                { value: 'GET /', label: 'GET / - Fetch a URL', sample: 'GET /' },
-                { value: 'POST /', label: 'POST / - Fetch a URL', sample: 'POST /' },
+                { value: 'GET /', label: 'Fetch a URL (GET)', sample: 'GET /' },
+                { value: 'POST /', label: 'Fetch a URL (POST)', sample: 'POST /' },
                 { value: '__custom__', label: 'Custom path', sample: '__custom__' },
             ]);
             expect(scope.isDone()).to.equal(true);
