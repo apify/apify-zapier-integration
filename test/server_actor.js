@@ -43,25 +43,45 @@ describe('server actor', () => {
     });
 
     describe('parseOpenApiEndpoints', () => {
-        it('lists Web Fetch\'s endpoints with their summaries', () => {
+        // The Zap editor shows the value (`GET /`) under each label, but a chosen endpoint shows only its label.
+        it('labels endpoints that share a summary by the summary and their method', () => {
             expect(parseOpenApiEndpoints(WEB_FETCH_OPENAPI)).to.eql([
-                { value: 'GET /', label: 'GET / - Fetch a URL', method: 'GET', path: '/' },
-                { value: 'POST /', label: 'POST / - Fetch a URL', method: 'POST', path: '/' },
+                { value: 'GET /', label: 'Fetch a URL (GET)', method: 'GET', path: '/' },
+                { value: 'POST /', label: 'Fetch a URL (POST)', method: 'POST', path: '/' },
             ]);
         });
 
         it('hides utility paths and labels an endpoint by the first line of its description', () => {
             expect(parseOpenApiEndpoints(ITEMS_OPENAPI).map(({ label }) => label)).to.eql([
-                'POST /items/{itemId} - Update an item',
-                'GET /items/{itemId}/notes/{noteId} - Get a note.',
-                'POST /batch - Create items in a batch',
+                'Update an item',
+                'Get a note.',
+                'Create items in a batch',
             ]);
+        });
+
+        it('labels endpoints that share a summary and a method by the summary, method and path', () => {
+            const document = {
+                paths: {
+                    '/people': { get: { summary: 'Search' }, post: { summary: 'Search' } },
+                    '/places': { get: { summary: 'Search' } },
+                },
+            };
+            expect(parseOpenApiEndpoints(document).map(({ label }) => label)).to.eql([
+                'Search (GET /people)',
+                'Search (POST)',
+                'Search (GET /places)',
+            ]);
+        });
+
+        it('labels an endpoint without a summary by its method and path', () => {
+            const document = { paths: { '/search': { get: {}, post: { summary: ' ' } } } };
+            expect(parseOpenApiEndpoints(document).map(({ label }) => label)).to.eql(['GET /search', 'POST /search']);
         });
 
         it('cuts a long summary', () => {
             const document = { paths: { '/': { get: { summary: 'x'.repeat(200) } } } };
             const [{ label }] = parseOpenApiEndpoints(document);
-            expect(label).to.have.lengthOf('GET / - '.length + 80);
+            expect(label).to.have.lengthOf(80);
             expect(label.endsWith('…')).to.equal(true);
         });
 
