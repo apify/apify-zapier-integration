@@ -112,12 +112,12 @@ const parseOpenApiDocument = (schema) => {
     }
 };
 
-/** The endpoints of an OpenAPI document, e.g. `{ value: 'POST /search', label: 'POST /search - Search', method, path }`. */
+/** The endpoints of an OpenAPI document, e.g. `{ value: 'POST /search', label: 'Search', method, path }`. */
 const parseOpenApiEndpoints = (document) => {
     const paths = document && document.paths;
     if (!isObject(paths)) return [];
 
-    return Object.entries(paths)
+    const endpoints = Object.entries(paths)
         .filter(([path, pathItem]) => !HIDDEN_PATHS.has(path) && isObject(pathItem))
         .flatMap(([path, pathItem]) => HTTP_METHODS
             .filter((method) => isObject(pathItem[method.toLowerCase()]))
@@ -125,10 +125,20 @@ const parseOpenApiEndpoints = (document) => {
                 const operation = pathItem[method.toLowerCase()];
                 const value = `${method} ${path}`;
                 const summary = [operation.summary, operation.description].find((text) => typeof text === 'string' && text.trim());
-                // Labels aren't rendered as Markdown, so the summary stays plain text.
-                const label = summary ? `${value} - ${truncate(summary.trim().split(/\r?\n/)[0], ENDPOINT_SUMMARY_MAX_LENGTH)}` : value;
+                // The Zap editor shows the value under the label, so the label is the summary alone. Labels aren't
+                // rendered as Markdown, so the summary stays plain text.
+                const label = summary ? truncate(summary.trim().split(/\r?\n/)[0], ENDPOINT_SUMMARY_MAX_LENGTH) : value;
                 return { value, label, method, path };
             }));
+
+    // A chosen endpoint shows only its label, so endpoints that would share one get the method added, e.g. Web Fetch's
+    // `GET /` and `POST /`, or the method and path when the method is the same too.
+    return endpoints.map((endpoint) => {
+        const sameLabel = endpoints.filter(({ label }) => label === endpoint.label);
+        if (sameLabel.length === 1) return endpoint;
+        const isSameMethod = sameLabel.filter(({ method }) => method === endpoint.method).length > 1;
+        return { ...endpoint, label: `${endpoint.label} (${isSameMethod ? endpoint.value : endpoint.method})` };
+    });
 };
 
 /** Splits an endpoint value like `POST /items/{id}` into its method and path. */
