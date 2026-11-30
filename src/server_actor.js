@@ -818,9 +818,13 @@ const getHtmlTitle = (html) => {
     return match ? nonEmptyString(decodeHtmlEntities(match[1]).replace(/\s+/g, ' ')) : undefined;
 };
 
+// The type becomes the error's code.
+const ERROR_TYPE_MAX_LENGTH = 100;
+
 /**
  * Finds an error message in a response body: Apify's `{ error: { type, message } }`, a flat `{ error, code }` (e.g.
- * Web Fetch), `{ message }`, `{ detail }`, `{ title }`, plain text, or the title of an HTML page.
+ * Web Fetch), `{ message }`, `{ detail }`, `{ title }`, plain text, or the title of an HTML page. Both are cut, so a
+ * huge body doesn't become a huge error.
  */
 const getErrorFromBody = (body, contentType) => {
     if (typeof body === 'string') {
@@ -829,9 +833,11 @@ const getErrorFromBody = (body, contentType) => {
     }
     if (!isObject(body)) return {};
     const nested = isObject(body.error) ? body.error : {};
+    const message = [nested.message, body.error, body.message, body.detail, body.title].map(nonEmptyString).find(Boolean);
+    const type = [nested.type, body.code, body.type].map(nonEmptyString).find(Boolean);
     return {
-        message: [nested.message, body.error, body.message, body.detail, body.title].map(nonEmptyString).find(Boolean),
-        type: [nested.type, body.code, body.type].map(nonEmptyString).find(Boolean),
+        message: message && truncate(message, HELP_TEXT_MAX_LENGTH),
+        type: type && truncate(type, ERROR_TYPE_MAX_LENGTH),
     };
 };
 
