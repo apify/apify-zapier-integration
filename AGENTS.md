@@ -166,7 +166,7 @@ exactly once:
 - The Actor field becomes the `/v2/acts/<id>` path segment, so `parseActorReference` maps an ID, `username~name`,
   `username/name` or Store/Console URL to an ID that `isValidApiPathSegment` must allow.
 - **Endpoint** lists the default build's OpenAPI paths. `perform` refuses one no longer listed and
-  reads only `customQuery`/`customBody` for it. Pass Actor text through `escapeMarkdown` for `helpText`.
+  reads only its `path_<name>`/`query_<name>`/`body_<name>`/`bodyJson` fields. Pass Actor text through `escapeMarkdown` for `helpText`.
 - Tests mock every Server Actor request with nock and disable net connect for the suite. Never add a
   live call: each one costs money. They shorten the budget through `requestTiming`.
 

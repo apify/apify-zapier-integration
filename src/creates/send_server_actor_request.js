@@ -9,6 +9,8 @@ const {
     buildEndpointRequest,
     buildRequestUrl,
     escapeMarkdown,
+    getEndpointEntries,
+    getEndpointInputFields,
     getErrorMessage,
     getNoOpenApiMessage,
     getServerActorInterface,
@@ -80,17 +82,8 @@ const CUSTOM_PATH_FIELDS = [
     },
 ];
 
-// A documented endpoint's query parameters and body, entered like Custom path's.
-const getEndpointParameterFields = (method) => [
-    {
-        ...CUSTOM_PATH_FIELDS[2],
-        helpText: 'The endpoint\'s query parameters, and the values of path placeholders such as `{itemId}`.',
-    },
-    ...(method === 'GET' ? [] : [CUSTOM_PATH_FIELDS[3]]),
-];
-
 /**
- * The fields after the Actor: what the Actor's server offers, the Endpoint dropdown, and the chosen endpoint's
+ * The fields after the Actor: what the Actor's server offers, the Endpoint dropdown, and the chosen endpoint's typed
  * parameters or the Custom path fields. The Zap editor doesn't show errors thrown here, so problems are shown as
  * read-only `copy` fields, and `perform` throws the same message.
  */
@@ -119,7 +112,7 @@ const getEndpointFields = async (z, bundle) => {
     if (serverActor.type === 'noServer') return [actorNotice(MESSAGES.noServerInterface)];
     if (serverActor.type === 'mcpOnly') return [actorNotice(MESSAGES.mcpOnly)];
 
-    const { actor, endpoints } = serverActor;
+    const { actor, document, endpoints } = serverActor;
     const fields = [
         ...(endpoints.length ? [] : [actorNotice(getNoOpenApiMessage(actor.id || actorId))]),
         getEndpointField(endpoints),
@@ -130,11 +123,11 @@ const getEndpointFields = async (z, bundle) => {
     if (endpointValue === CUSTOM_ENDPOINT) return [...fields, ...CUSTOM_PATH_FIELDS];
 
     const endpoint = parseEndpointValue(endpointValue);
-    if (!endpoint || !endpoints.some(({ value }) => value === endpointValue)) {
-        return [...fields, endpointNotice(getStaleEndpointMessage(escapeMarkdown(endpointValue)))];
-    }
-
-    return [...fields, ...getEndpointParameterFields(endpoint.method)];
+    const isListed = endpoint && endpoints.some(({ value }) => value === endpointValue);
+    // A listed endpoint whose operation can't be read, e.g. behind a chain of `$ref`s, counts as missing too.
+    const parameterFields = isListed ? getEndpointInputFields(document, endpoint.method, endpoint.path) : undefined;
+    if (!parameterFields) return [...fields, endpointNotice(getStaleEndpointMessage(escapeMarkdown(endpointValue)))];
+    return [...fields, ...(parameterFields.length ? parameterFields : [endpointNotice(MESSAGES.noParameters)])];
 };
 
 const sendRequest = async (z, bundle) => {
@@ -160,11 +153,12 @@ const sendRequest = async (z, bundle) => {
     if (isCustom) {
         request = buildCustomRequest(z, inputData);
     } else {
-        // After the Actor is changed, a saved endpoint of the previous Actor would otherwise go to the new one.
-        if (!serverActor.endpoints.some(({ value }) => value === endpointValue)) {
-            throw invalidInput(z, getStaleEndpointMessage(endpointValue));
-        }
-        request = buildEndpointRequest(z, endpoint, inputData);
+        // After the Actor is changed, a saved endpoint of the previous Actor would otherwise go to the new one. A listed
+        // endpoint whose operation can't be read is refused the same way.
+        const isListed = serverActor.endpoints.some(({ value }) => value === endpointValue);
+        const entries = isListed ? getEndpointEntries(serverActor.document, endpoint.method, endpoint.path) : undefined;
+        if (!entries) throw invalidInput(z, getStaleEndpointMessage(endpointValue));
+        request = buildEndpointRequest(z, endpoint, entries, inputData);
     }
 
     const url = buildRequestUrl(z, serverActor.origin, request);
