@@ -163,8 +163,10 @@ exactly once:
   replays.
 - The token goes only to `https://*.apify.actor`. The host comes from the Actor's `standbyUrl`, and
   **Path** refuses a path with a host or scheme.
-- The Actor field becomes the `/v2/acts/<id>` path segment, so `parseActorReference` accepts only an
-  ID or `username~name` that `isValidApiPathSegment` allows.
+- The Actor field becomes the `/v2/acts/<id>` path segment, so `parseActorReference` maps an ID, `username~name`,
+  `username/name` or Store/Console URL to an ID that `isValidApiPathSegment` must allow.
+- **Endpoint** lists the default build's OpenAPI paths. `perform` refuses one no longer listed and
+  reads only its `path_<name>`/`query_<name>`/`body_<name>`/`bodyJson` fields. Pass Actor text through `escapeMarkdown` for `helpText`.
 - Tests mock every Server Actor request with nock and disable net connect for the suite. Never add a
   live call: each one costs money. They shorten the budget through `requestTiming`.
 

@@ -46,6 +46,12 @@ const WEB_FETCH_FORMATS = {
 
 const WEB_FETCH_TIMEOUT_MILLIS = 25000;
 
+/**
+ * Server Actors answer HTTP requests at their own `https://<name>.apify.actor` host. GET /v2/store lists them with
+ * these categories, one per tenancy; the API returns Actors in either one.
+ */
+const SERVER_ACTOR_STORE_CATEGORIES = 'SINGLE_TENANT_SERVER,MULTI_TENANT_SERVER';
+const SERVER_ACTORS_PAGE_SIZE = 100;
 // Outside api.apify.com, only https hosts ending with this receive the Apify token.
 const APIFY_ACTOR_HOST_SUFFIX = '.apify.actor';
 // Zapier kills a step at 30 s. The Actor and OpenAPI lookups count against the same budget.
@@ -570,6 +576,8 @@ module.exports = {
     WEB_FETCH_TIMEOUT_MILLIS,
     WEB_FETCH_SAMPLE,
     WEB_FETCH_OUTPUT_FIELDS,
+    SERVER_ACTOR_STORE_CATEGORIES,
+    SERVER_ACTORS_PAGE_SIZE,
     APIFY_ACTOR_HOST_SUFFIX,
     SERVER_ACTOR_STEP_BUDGET_MILLIS,
     SERVER_ACTOR_MIN_REQUEST_MILLIS,
