@@ -7,6 +7,8 @@ const {
 const { wrapRequestWithRetries } = require('../request_helpers');
 
 const DEFAULT_STORE_SEARCH_LIMIT = 10;
+// The API returns at most 100 Actors for a keyword search.
+const MAX_STORE_SEARCH_LIMIT = 100;
 
 // Deep property paths passed to `_.pick`. `stats` stays nested and trimmed to the popularity
 // signals, because Zapier resolves `stats__*` output field keys as a path into `stats`, a literal
@@ -35,16 +37,13 @@ const curateStoreActor = (item) => ({
 });
 
 const searchApifyStore = async (z, bundle) => {
-    const { query, offset } = bundle.inputData;
-    const limit = bundle.inputData.limit || DEFAULT_STORE_SEARCH_LIMIT;
+    const { query } = bundle.inputData;
+    const limit = Math.min(bundle.inputData.limit || DEFAULT_STORE_SEARCH_LIMIT, MAX_STORE_SEARCH_LIMIT);
 
-    const params = { search: query, limit };
-    // Only send `offset` when provided, otherwise it serializes as an empty `offset=` query param.
-    if (offset !== undefined && offset !== null && offset !== '') params.offset = offset;
-
+    // A keyword search returns one page: the API ignores `offset`, so it isn't sent.
     const response = await wrapRequestWithRetries(z.request, {
         url: APIFY_API_ENDPOINTS.store,
-        params,
+        params: { search: query, limit },
     });
 
     // After the `parseDataApiObject` middleware the store payload is `{ total, count, ..., items }`.
@@ -58,7 +57,8 @@ module.exports = {
     display: {
         label: 'Search Apify Store',
         description: 'Searches Apify Store for Actors that match a keyword or use case, e.g. "linkedin scraper" or "google maps". '
-            + 'Returns the matching Actors. To run one, map its Actor ID or Actor slug to the Actor field of Run Actor.',
+            + 'Returns up to 100 matching Actors. To run one, map its Actor ID or Actor slug to the Actor field of Run Actor. '
+            + 'Results come as one page, so refine the query to find other Actors.',
     },
 
     operation: {
@@ -77,15 +77,8 @@ module.exports = {
                 type: 'integer',
                 // Zapier field defaults must be strings, even for integer fields.
                 default: String(DEFAULT_STORE_SEARCH_LIMIT),
-                helpText: 'Maximum number of Actors to return, 10 by default. A Zap uses only the first one '
+                helpText: 'Maximum number of Actors to return, 10 by default and 100 at most. A Zap uses only the first one '
                     + 'unless **If multiple search results are found?** is set to return all. AI agents get all of them.',
-            },
-            {
-                label: 'Offset',
-                key: 'offset',
-                required: false,
-                type: 'integer',
-                helpText: 'Number of Actors to skip from the start of the results, e.g. `10` to fetch the next page.',
             },
         ],
 

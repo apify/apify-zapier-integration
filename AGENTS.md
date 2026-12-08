@@ -138,6 +138,14 @@ node-fetch `request-timeout` error and is handled in the create. Each output for
   the create treats only an explicit No (`isUnchecked`) as off. Use the same pattern for any new
   option that defaults to Yes.
 
+### Apify Store
+
+Search Apify Store sends `search` and `limit` to `GET /v2/store`. A keyword search returns one page:
+the API ignores `offset`, caps `limit` at 100 (`MAX_STORE_SEARCH_LIMIT`) and reports `total` equal to
+`count`, so the action has no Offset field. Store items have no `stats.lastRunStartedAt`. If the
+search backend fails, the API returns HTTP 200 with an empty page, which the action can't tell from
+"no results".
+
 ## Conventions and gotchas
 
 - **Keys are a contract.** Trigger/search/create keys and input-field keys are what existing Zaps
