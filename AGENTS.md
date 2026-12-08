@@ -146,6 +146,9 @@ the API ignores `offset`, caps `limit` at 100 (`MAX_STORE_SEARCH_LIMIT`) and rep
 search backend fails, the API returns HTTP 200 with an empty page, which the action can't tell from
 "no results".
 
+The API ignores `sortBy` and returns Store order. The Actor dropdown (`actorsWithStore`) lists the
+Store without `search`, where `limit` and `offset` still page.
+
 ## Conventions and gotchas
 
 - **Keys are a contract.** Trigger/search/create keys and input-field keys are what existing Zaps

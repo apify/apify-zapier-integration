@@ -242,7 +242,6 @@ describe('create actor run', () => {
 
                 const { items } = await apifyClient.store().list({
                     limit: DEFAULT_PAGINATION_LIMIT,
-                    sortBy: 'popularity',
                 });
 
                 return items;
@@ -273,7 +272,6 @@ describe('create actor run', () => {
                     .query({
                         limit: DEFAULT_PAGINATION_LIMIT,
                         offset: 0,
-                        sortBy: 'popularity',
                     })
                     .reply(200, {
                         data: { items: testData },
@@ -300,7 +298,6 @@ describe('create actor run', () => {
                 const { items } = await apifyClient.store().list({
                     limit: DEFAULT_PAGINATION_LIMIT,
                     offset: DEFAULT_PAGINATION_LIMIT,
-                    sortBy: 'popularity',
                 });
 
                 return items;
@@ -333,7 +330,6 @@ describe('create actor run', () => {
                     .query({
                         limit: DEFAULT_PAGINATION_LIMIT,
                         offset: DEFAULT_PAGINATION_LIMIT,
-                        sortBy: 'popularity',
                     })
                     .reply(200, {
                         data: { items: testData },
