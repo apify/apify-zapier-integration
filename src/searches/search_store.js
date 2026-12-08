@@ -8,7 +8,7 @@ const { wrapRequestWithRetries } = require('../request_helpers');
 
 const DEFAULT_STORE_SEARCH_LIMIT = 10;
 
-// Deep property paths passed to `_.pick`. `stats` stays nested and trimmed to the popularity/recency
+// Deep property paths passed to `_.pick`. `stats` stays nested and trimmed to the popularity
 // signals, because Zapier resolves `stats__*` output field keys as a path into `stats`, a literal
 // `stats__totalRuns` key would not get its label.
 const CURATED_STORE_ACTOR_FIELDS = [
@@ -21,7 +21,6 @@ const CURATED_STORE_ACTOR_FIELDS = [
     'categories',
     'stats.totalRuns',
     'stats.totalUsers',
-    'stats.lastRunStartedAt',
 ];
 
 /**
