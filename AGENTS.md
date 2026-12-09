@@ -38,6 +38,41 @@ both paths working when you change request code. Some tests only run in one mode
 The live API is eventually consistent: assert on webhooks with `waitForWebhookCount` from
 `test/helpers`, not a single immediate `list()`.
 
+## Draft versions for review
+
+When a feature or fix is done and its PR is open, push it to app 15018 as a draft version so
+reviewers can try it in the Zap editor. If the PR description already names a draft, offer to
+re-push that number after new commits instead. `zapier-platform push` without `promote` creates a
+draft that only the app team and invited users see; every user's Zaps stay on the promoted version.
+
+1. Check out the commit to push with a clean tree (for a PR stack, the top PR). Run `npm ci`, lint,
+   the mocked tests and `validate`. If `.env` sets `TEST_USER_TOKEN`, `npm test` runs the slow E2E
+   suite; use `TEST_USER_TOKEN= npm test`.
+2. Run `npx zapier-platform versions`. If it fails, ask the user to run `npx zapier-platform login`
+   (it's interactive). Pushing needs the admin role on the app, which an app admin grants.
+   Take the next unused number above the highest one listed, drafts included: a patch bump for a
+   fix, a minor bump for a feature. `push` overwrites a version that exists, and pushing the
+   promoted number replaces the live code for every user, so reuse only the PR's own draft.
+3. Tell the user the version and the commit, and push only after a yes:
+   ```bash
+   npm version <X> --no-git-tag-version
+   npx zapier-platform push
+   git checkout -- package.json package-lock.json   # never commit the bump
+   ```
+4. Check that `versions` lists `<X>` as `draft` and that it has `CLIENT_ID` and `CLIENT_SECRET`.
+   Print the names only, never the values:
+   ```bash
+   npx zapier-platform env:get <X> --format json | python3 -c 'import json,sys; print(sorted(e["Key"] for e in json.load(sys.stdin)))'
+   ```
+   Without them OAuth sign-in fails, and setting them needs the secret, so leave that to the user.
+5. Add "Testable on version `<X>`" to the PR description (every PR in a stack). Testers search for
+   **Apify** in the Zap editor and pick `<X>` with the expand control on the Apify result. For a
+   tester outside the app team, `npx zapier-platform users:links` prints per-version invite links.
+
+Never run `promote`, `migrate` or `deprecate`: only `publish.yml` promotes, at release. If `<X>` is
+listed but missing from the Zap editor, re-push it and hard-reload the editor. `Cannot find module`
+when the step runs means a file is missing from `includeInBuild` in `.zapierapprc`.
+
 ## Architecture
 
 ### Request pipeline
