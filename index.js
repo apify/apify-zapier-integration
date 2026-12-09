@@ -7,6 +7,7 @@ const tasksTrigger = require('./src/triggers/tasks');
 const actorRunFinishedTrigger = require('./src/triggers/actor_run_finished');
 const actorsTrigger = require('./src/triggers/actors');
 const actorsWithStoreTrigger = require('./src/triggers/actors_with_store');
+const serverActorsTrigger = require('./src/triggers/server_actors');
 const getActorAdditionalFieldsTest = require('./src/triggers/actor_additional_fields');
 const getActorDatasetOutputFieldsTest = require('./src/triggers/actor_dataset_additional_output_fields');
 const taskRunCreate = require('./src/creates/task_run');
@@ -14,6 +15,7 @@ const actorRunCreate = require('./src/creates/actor_run');
 const runActorAndFetchResultsCreate = require('./src/creates/run_actor_and_fetch_results');
 const scrapeSingleUrlCreate = require('./src/creates/scrape_single_url');
 const webFetchCreate = require('./src/creates/web_fetch');
+const sendServerActorRequestCreate = require('./src/creates/send_server_actor_request');
 const setValueCreate = require('./src/creates/set_value');
 const abortActorRunCreate = require('./src/creates/abort_actor_run');
 const taskLastRunSearch = require('./src/searches/task_last_run');
@@ -55,6 +57,7 @@ const App = {
         [getActorAdditionalFieldsTest.key]: getActorAdditionalFieldsTest,
         [getActorDatasetOutputFieldsTest.key]: getActorDatasetOutputFieldsTest,
         [actorsWithStoreTrigger.key]: actorsWithStoreTrigger,
+        [serverActorsTrigger.key]: serverActorsTrigger,
     },
 
     hydrators: {
@@ -80,6 +83,7 @@ const App = {
         [setValueCreate.key]: setValueCreate,
         [scrapeSingleUrlCreate.key]: scrapeSingleUrlCreate,
         [webFetchCreate.key]: webFetchCreate,
+        [sendServerActorRequestCreate.key]: sendServerActorRequestCreate,
         [abortActorRunCreate.key]: abortActorRunCreate,
     },
 };
