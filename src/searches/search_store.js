@@ -77,8 +77,10 @@ module.exports = {
                 type: 'integer',
                 // Zapier field defaults must be strings, even for integer fields.
                 default: String(DEFAULT_STORE_SEARCH_LIMIT),
-                helpText: 'Maximum number of Actors to return, 10 by default and 100 at most. A Zap uses only the first one '
-                    + 'unless **If multiple search results are found?** is set to return all. AI agents get all of them.',
+                // Zapier fields can't enforce a maximum, so `searchApifyStore` caps the value instead.
+                helpText: 'How many Actors to return, from 1 to 100. Defaults to 10, and a larger number counts as 100. '
+                    + 'A Zap uses only the first one unless **If multiple search results are found?** is set to return all. '
+                    + 'AI agents get all of them.',
             },
         ],
 
