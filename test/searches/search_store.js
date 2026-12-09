@@ -96,7 +96,9 @@ describe('search apify store', () => {
         // Non-curated fields must not leak through.
         expect(actor.pictureUrl).to.be.eql(undefined);
         expect(actor.currentPricingInfo).to.be.eql(undefined);
-        expect(actor.stats).to.have.all.keys('totalRuns', 'totalUsers', 'lastRunStartedAt');
+        // The live Store API doesn't return `lastRunStartedAt` for every Actor (or at all), so it's optional here.
+        expect(actor.stats).to.include.all.keys('totalRuns', 'totalUsers');
+        expect(['totalRuns', 'totalUsers', 'lastRunStartedAt']).to.include.members(Object.keys(actor.stats));
 
         if (!TEST_USER_TOKEN) {
             expect(testResult.length).to.be.eql(2);
