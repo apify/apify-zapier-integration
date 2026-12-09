@@ -159,8 +159,8 @@ exactly once:
   it as throttling and run the step again.
 - One `AbortSignal` gives the request what's left of the 25 s budget
   (`SERVER_ACTOR_STEP_BUDGET_MILLIS`) after the lookups. Don't use `timeout` instead: node-fetch
-  restarts it for the body. Running out throws `HaltedError`, the only error Autoreplay never
-  replays.
+  restarts it for the body. Running out throws a `z.errors.Error` (`Timeout`), like the Actor's
+  504. Not `HaltedError`: a halted run isn't an error, so the user may never hear of it.
 - The token goes only to `https://*.apify.actor`. The host comes from the Actor's `standbyUrl`, and
   **Path** refuses a path with a host or scheme.
 - The Actor field becomes the `/v2/acts/<id>` path segment, so `parseActorReference` maps an ID, `username~name`,

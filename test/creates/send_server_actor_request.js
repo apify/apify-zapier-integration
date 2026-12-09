@@ -75,6 +75,11 @@ describe('send server actor request', () => {
         nock.enableNetConnect();
     });
 
+    it('says in its description how long the Actor has to answer', () => {
+        expect(create.display.description).to.include('The Actor must answer within about 25 seconds, because Zapier stops a step '
+            + 'after 30 seconds.');
+    });
+
     describe('input fields', () => {
         it('asks for an Actor first, and offers only Custom path until there is one, without any request', async () => {
             const fields = await getInputFields({ actorId: '' });
@@ -122,6 +127,8 @@ describe('send server actor request', () => {
             const [endpointField] = fields;
             expect(endpointField).to.include({ required: true, altersDynamicFields: true });
             expect(endpointField.dependsOn).to.eql(['actorId']);
+            expect(endpointField.helpText).to.equal('Choose one of the endpoints the Actor documents, or **Custom path** to enter '
+                + 'the method and path yourself.');
             expect(endpointField.choices).to.eql([
                 { value: 'GET /', label: 'Fetch a URL (GET)', sample: 'GET /' },
                 { value: 'POST /', label: 'Fetch a URL (POST)', sample: 'POST /' },
@@ -746,7 +753,7 @@ describe('send server actor request', () => {
                 expect(elsewhere.isDone()).to.equal(false);
             });
 
-            it('halts the step when the Actor doesn\'t answer in time', async () => {
+            it('fails the step when the Actor doesn\'t answer in time', async () => {
                 requestTiming.stepBudgetMillis = 1000;
                 requestTiming.minRequestMillis = 100;
                 mockActorLookup();
@@ -754,16 +761,18 @@ describe('send server actor request', () => {
 
                 const error = await performAndGetError({ endpoint: 'GET /', query_url: 'https://example.com' });
 
-                // HaltedError is the only error Autoreplay never replays.
-                expect(error.name).to.equal('HaltedError');
-                // Core appends a "What happened" context to the message.
-                expect(error.message.split('\n')[0]).to.equal('The Actor didn\'t answer in time. Zapier stops a step after 30 seconds, so this action '
-                    + 'supports only Server Actors that answer within about 25 seconds. The request may still have been charged.');
+                // An error, like the Actor's own 504: the user may never hear of a halted run.
+                expect(error).to.include({
+                    name: 'AppError',
+                    code: 'Timeout',
+                    message: 'The Actor didn\'t answer in time. Zapier stops a step after 30 seconds, so this action supports only '
+                        + 'Server Actors that answer within about 25 seconds. The request may still have been charged.',
+                });
                 expectNoRetryAdvice(error);
                 expect(actor.getCallCount()).to.equal(1);
             }).timeout(5000);
 
-            it('halts the step when the body doesn\'t arrive in time, with one deadline for headers and body', async () => {
+            it('fails the step when the body doesn\'t arrive in time, with one deadline for headers and body', async () => {
                 requestTiming.stepBudgetMillis = 1000;
                 requestTiming.minRequestMillis = 100;
                 mockActorLookup();
@@ -771,7 +780,7 @@ describe('send server actor request', () => {
 
                 const error = await performAndGetError({ endpoint: 'GET /', query_url: 'https://example.com' });
 
-                expect(error.name).to.equal('HaltedError');
+                expect(error).to.include({ name: 'AppError', code: 'Timeout' });
             }).timeout(5000);
 
             it('gives the request only the time the lookups left', async () => {
@@ -783,7 +792,7 @@ describe('send server actor request', () => {
 
                 const error = await performAndGetError({ endpoint: 'GET /', query_url: 'https://example.com' });
 
-                expect(error.name).to.equal('HaltedError');
+                expect(error).to.include({ name: 'AppError', code: 'Timeout' });
                 expect(actor.getCallCount()).to.equal(1);
             }).timeout(5000);
 

@@ -37,8 +37,7 @@ const getEndpointField = (endpoints) => ({
     key: FIELD_KEYS.endpoint,
     label: 'Endpoint',
     helpText: endpoints.length
-        ? 'The endpoint to send the request to, from the Actor\'s OpenAPI definition. Choose **Custom path** to enter the method '
-            + 'and path yourself.'
+        ? 'Choose one of the endpoints the Actor documents, or **Custom path** to enter the method and path yourself.'
         : 'Choose **Custom path** to enter the method and path.',
     required: true,
     altersDynamicFields: true,
@@ -172,6 +171,7 @@ module.exports = {
     display: {
         label: 'Send Server Actor Request',
         description: 'Sends one request to a Server Actor and returns its response, without starting a run. '
+            + 'The Actor must answer within about 25 seconds, because Zapier stops a step after 30 seconds. '
             + 'To start a run, use Run Actor instead.',
     },
     operation: {

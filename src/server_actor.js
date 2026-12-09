@@ -748,8 +748,8 @@ const sendServerActorRequest = async (z, { url, method, body }, stepStartedAt) =
         const charset = /;\s*charset\s*=\s*"?([^";\s]+)/i.exec(contentTypeHeader)?.[1];
         return { status: response.status, contentType, charset, buffer };
     } catch (err) {
-        // HaltedError is the only error Autoreplay never replays.
-        if (isTimeoutError(err)) throw new z.errors.HaltedError(MESSAGES.timeout);
+        // An error, like the Actor's own 504. A halted run isn't an error, so the user may never hear of it.
+        if (isTimeoutError(err)) throw new z.errors.Error(MESSAGES.timeout, 'Timeout');
         if (err.name === 'FetchError') throw new z.errors.Error(`The request to the Actor failed: ${err.message}. ${CHARGED}`, 'RequestFailed');
         throw err;
     } finally {
