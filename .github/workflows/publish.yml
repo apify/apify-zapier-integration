@@ -1,5 +1,5 @@
 name: Release & Publish Apify on Zapier
-# Started by `release-published.yml`, so that it runs from master and can use the environment that holds the token.
+# Started by `release-published.yml`, so that it runs from master, which the app token policy (.github/app-token-policy.yaml) requires.
 on:
     workflow_dispatch:
         inputs:
@@ -20,7 +20,8 @@ jobs:
             name: automation
             deployment: false
         permissions:
-            contents: write
+            contents: read
+            id-token: write # Required by get-github-app-token.
         steps:
             # The tag's code runs with the token below, so it has to be code that already went through master.
             - name: Check that the tag is on master
@@ -38,7 +39,6 @@ jobs:
             - name: Checkout code
               uses: actions/checkout@0717577d45739eb3c851188b29f50ed6c0b2194e # v2
               with:
-                  token: ${{ secrets.APIFY_SERVICE_ACCOUNT_GITHUB_TOKEN }}
                   ref: refs/tags/${{ inputs.tag }}
                   persist-credentials: false
 
@@ -110,6 +110,14 @@ jobs:
                   GH_TOKEN: ${{ github.token }}
                   TAG: ${{ inputs.tag }}
 
+            - name: Get Open Source Release Bot token
+              id: app-token
+              uses: apify/actions/get-github-app-token@fdcde7e606040a4668377b94402d43f37acd5b19 # v1.15.0
+              with:
+                  app: apify-open-source-release-bot
+                  permissions: |
+                      contents: write
+
             - name: Commit changes
               run: |
                   git add package.json package-lock.json CHANGELOG.md
@@ -123,7 +131,7 @@ jobs:
                   fi
               env:
                   TARGET_BRANCH: ${{ inputs.target-branch }}
-                  GITHUB_TOKEN: ${{ secrets.APIFY_SERVICE_ACCOUNT_GITHUB_TOKEN }}
+                  GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
 
             - name: Push Zapier app
               run: ./node_modules/.bin/zapier-platform push
