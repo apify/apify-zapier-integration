@@ -1,3 +1,19 @@
+## 5.2.0 / 2026-12-14
+**✨ New features**
+* **Send Server Actor Request**: send one HTTP request to a Server Actor and get its status, content type, and body back, without starting a run. Choose a Server Actor from the list, or enter its ID, `username/name`, or Apify Store or Console URL. Pick one of the Actor's documented endpoints and fill in its fields, or use **Custom path** to set the method, path, query parameters, and JSON body yourself. The Actor must answer within about 25 seconds, because Zapier stops a step after 30 seconds. Each request may be charged, so the step never sends it twice. (#209)
+
+**⚠️ Behavior changes**
+* **Search Apify Store** no longer has an **Offset** field. The Store search ignores it for keyword searches, so Zaps that set it already got the first page. A saved value is ignored. (#219)
+* **Search Apify Store** returns at most 100 Actors. A larger **Limit** counts as 100. (#219)
+* **Search Apify Store** no longer returns **Last run started at**. Apify Store stopped providing it, so it was always empty. **Get Actor Details** still returns it. (#219)
+
+**🔧 Maintenance**
+* The release workflow reads its token from a repository environment (#208) and passes its inputs to scripts through environment variables (#215). The **Get Key-Value Store Record** tests no longer read from a personal key-value store (#220).
+
+**Contributors:** @B4nan (first contribution 🎉), @JanHranicky
+
+**Full Changelog**: https://github.com/apify/apify-zapier-integration/compare/v5.1.0...v5.2.0
+
 ## 5.1.0 / 2026-11-20
 **✨ New features**
 * **Search Apify Store** now returns an **Actor slug** (`username~name`, e.g. `compass~crawler-google-places`). You can map it into **Run Actor** or **Run Actor and Fetch Results**. The **ID** and **Name** labels are now **Actor ID** and **Actor name**. Their keys didn't change, so existing Zaps keep working. (#197)
