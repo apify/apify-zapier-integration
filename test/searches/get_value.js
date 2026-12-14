@@ -265,24 +265,34 @@ describe('get key-value store value', () => {
     }).timeout(10000);
 
     it('work for pdf', async () => {
-        const storeId = 'oDtbjvjH3vIjUYWsy'; // TODO: move to test user account
+        const storeKey = randomString();
+
+        if (TEST_USER_TOKEN) {
+            // The action reads only the record's content type and size, never its body, so a placeholder is enough.
+            await apifyClient.keyValueStore(testStoreId)
+                .setRecord({
+                    key: storeKey,
+                    contentType: 'application/pdf',
+                    value: Buffer.from('%PDF-1.4\n%%EOF\n'),
+                });
+        }
 
         const bundle = {
             authData: {
                 access_token: TEST_USER_TOKEN,
             },
             inputData: {
-                storeIdOrName: storeId,
-                key: 'pdf',
+                storeIdOrName: testStoreId,
+                key: storeKey,
             },
         };
 
         let scope;
         if (!TEST_USER_TOKEN) {
             scope = nock('https://api.apify.com');
-            scope.get(`/v2/key-value-stores/${storeId}`)
-                .reply(200, { data: getMockKVStore({ id: storeId }) });
-            scope.head(`/v2/key-value-stores/${storeId}/records/pdf`)
+            scope.get(`/v2/key-value-stores/${testStoreId}`)
+                .reply(200, { data: getMockKVStore({ id: testStoreId }) });
+            scope.head(`/v2/key-value-stores/${testStoreId}/records/${storeKey}`)
                 .reply(200, undefined, {
                     'content-type': 'application/pdf',
                     'content-length': 196420, // Example size
@@ -300,8 +310,8 @@ describe('get key-value store value', () => {
                     + '"type":"file",'
                     + '"method":"hydrators.stashFunction",'
                     + '"bundle":{'
-                    + `"storeId":"${storeId}",`
-                    + '"key":"pdf",'
+                    + `"storeId":"${testStoreId}",`
+                    + `"key":"${storeKey}",`
                     + '"contentType":"application/pdf"'
                     + '}'
                     + '}|||hydrate',
@@ -310,38 +320,39 @@ describe('get key-value store value', () => {
         scope?.done();
     }).timeout(10000);
 
-    it('throw for file bigger than 120MB', async () => {
-        const storeId = 'oDtbjvjH3vIjUYWsy'; // TODO: move to test user account
+    // Mocked only: a live run would need a real record over 120MB, uploaded on every run. The size check reads
+    // only the content-length header, which the mock sets.
+    it('throw for file bigger than 120MB (mocked)', async function () {
+        if (TEST_USER_TOKEN) this.skip();
+
+        const storeKey = randomString();
 
         const bundle = {
             authData: {
                 access_token: TEST_USER_TOKEN,
             },
             inputData: {
-                storeIdOrName: storeId,
-                key: '200MBzip',
+                storeIdOrName: testStoreId,
+                key: storeKey,
             },
         };
 
-        let scope;
-        if (!TEST_USER_TOKEN) {
-            scope = nock('https://api.apify.com');
-            scope.get(`/v2/key-value-stores/${storeId}`)
-                .reply(200, { data: getMockKVStore({ id: storeId }) });
-            scope.head(`/v2/key-value-stores/${storeId}/records/200MBzip`)
-                .reply(200, undefined, {
-                    'content-type': 'application/zip',
-                    'content-length': 222282476, // 200MB
-                });
-        }
+        const scope = nock('https://api.apify.com');
+        scope.get(`/v2/key-value-stores/${testStoreId}`)
+            .reply(200, { data: getMockKVStore({ id: testStoreId }) });
+        scope.head(`/v2/key-value-stores/${testStoreId}/records/${storeKey}`)
+            .reply(200, undefined, {
+                'content-type': 'application/zip',
+                'content-length': 222282476, // 200MB
+            });
 
         await expect(appTester(App.searches.keyValueStoreGetValue.operation.perform, bundle))
             .to
             .be
             .rejectedWith(/File size exceeds Zapier operating constraints/);
 
-        scope?.done();
-    }).timeout(10000);
+        scope.done();
+    });
 
     ['.', '..', 'a/b', 'a\\b', 'a?b', 'a%2Fb'].forEach((key) => {
         it(`rejects the invalid record key ${JSON.stringify(key)} without any request`, async () => {
