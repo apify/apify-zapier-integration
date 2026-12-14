@@ -82,6 +82,16 @@ module.exports = {
                     + 'A Zap uses only the first one unless **If multiple search results are found?** is set to return all. '
                     + 'AI agents get all of them.',
             },
+            // Removing an input field is a breaking change for Zapier (C002), so Offset stays. A keyword search returns
+            // one page and the API ignores `offset`, so `searchApifyStore` doesn't send it.
+            {
+                label: 'Offset',
+                key: 'offset',
+                required: false,
+                type: 'integer',
+                helpText: 'Not used anymore. A search returns only the first page of results, so refine the query to find '
+                    + 'other Actors.',
+            },
         ],
 
         perform: searchApifyStore,
