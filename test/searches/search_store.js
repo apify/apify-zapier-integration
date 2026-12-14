@@ -136,7 +136,7 @@ describe('search apify store', () => {
     });
 
     it('does not send a saved Offset', async () => {
-        // Zaps saved before the Offset field was removed still carry its value in `inputData`.
+        // The Offset field stays for existing Zaps, but its value is ignored.
         const scope = TEST_USER_TOKEN ? null : mockEmptyStoreSearch({ search: 'google maps', limit: 5 });
 
         const testResult = await searchStore({ query: 'google maps', limit: 5, offset: 10 });
@@ -179,10 +179,10 @@ describe('search apify store', () => {
         scope?.done();
     });
 
-    it('has no Offset field', () => {
-        const inputFieldKeys = App.searches.searchApifyStore.operation.inputFields.map(({ key }) => key);
+    it('keeps the Offset field, as removing it is a breaking change for Zapier', () => {
+        const offsetField = App.searches.searchApifyStore.operation.inputFields.find(({ key }) => key === 'offset');
 
-        expect(inputFieldKeys).to.be.eql(['query', 'limit']);
+        expect(offsetField).to.include({ key: 'offset', required: false, type: 'integer' });
     });
 
     it('returns an empty array when no actors match', async () => {
