@@ -145,6 +145,7 @@ describe('search apify store', () => {
         scope?.done();
     });
 
+    // Against the live API, 100 Store results can take longer than mocha's default 2 s.
     it('caps Limit at 100', async () => {
         const scope = TEST_USER_TOKEN ? null : mockEmptyStoreSearch({ search: 'scraper', limit: 100 });
 
@@ -153,7 +154,7 @@ describe('search apify store', () => {
         expect(testResult).to.be.an('array');
         expect(testResult.length).to.be.at.most(100);
         scope?.done();
-    });
+    }).timeout(30_000);
 
     it('uses 10 when Limit is empty', async () => {
         const scope = TEST_USER_TOKEN ? null : mockEmptyStoreSearch({ search: 'scraper', limit: 10 });
