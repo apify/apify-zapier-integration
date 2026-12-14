@@ -42,7 +42,6 @@ const getStoreActorList = async (z, { offset, limit }) => {
         params: {
             limit,
             offset,
-            sortBy: 'popularity',
         },
         agent: keepAliveAgent,
         headers: { 'Accept-Encoding': 'identity' },

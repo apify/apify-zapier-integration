@@ -323,11 +323,10 @@ const STORE_ACTOR_SAMPLE = {
     description: 'Crawls arbitrary websites using a browser and extracts structured data from web pages.',
     username: 'apify',
     url: 'https://apify.com/apify/web-scraper',
-    categories: ['DEVELOPER_TOOLS', 'AUTOMATION'],
+    categories: ['DEVELOPER_TOOLS', 'BROWSER_AUTOMATION', 'GENERIC_SCRAPERS'],
     stats: {
         totalRuns: 3208782,
         totalUsers: 62598,
-        lastRunStartedAt: '2026-07-10T09:41:39.937Z',
     },
 };
 
@@ -342,7 +341,6 @@ const STORE_ACTOR_OUTPUT_FIELDS = [
     { key: 'categories', label: 'Categories', type: 'string', list: true },
     { key: 'stats__totalRuns', label: 'Total runs', type: 'number' },
     { key: 'stats__totalUsers', label: 'Total users', type: 'number' },
-    { key: 'stats__lastRunStartedAt', label: 'Last run started at' },
 ];
 
 const ACTOR_SAMPLE = {
