@@ -22,7 +22,7 @@ const CHARGED = 'The request may still have been charged.';
 
 // Markdown, for the read-only `copy` fields of the form. Errors use the same text through toPlainText().
 const MESSAGES = {
-    selectActor: 'Select a Server Actor to see its endpoints. An Actor mapped from an earlier step can only use **Custom path**.',
+    selectActor: 'Choose a Server Actor to see its endpoints. An Actor mapped from an earlier step can only use **Custom path**.',
     noActor: 'Choose a Server Actor.',
     invalidActor: 'Enter the Actor as an ID, as username~name, or as its Apify Store URL, e.g. https://apify.com/apify/web-fetch.',
     noServerInterface: 'This Actor has no server interface. Use **Run Actor** to start a run instead.',
@@ -30,9 +30,9 @@ const MESSAGES = {
         + 'Connect it to an MCP client, or use **Run Actor** to start a run instead.',
     noEndpoint: 'Choose an endpoint.',
     noParameters: 'This endpoint takes no parameters.',
-    timeout: 'The Actor didn\'t answer in time. Zapier stops a step after 30 seconds, so this action supports only Server Actors '
+    timeout: 'The Actor didn\'t answer in time. Zapier stops a step after 30 seconds. This action supports only Server Actors '
         + `that answer within about ${SERVER_ACTOR_STEP_BUDGET_MILLIS / 1000} seconds. ${CHARGED}`,
-    lookupTooSlow: 'Looking up the Actor on Apify took too long, so the request wasn\'t sent to the Actor and nothing was charged.',
+    lookupTooSlow: 'Looking up the Actor took too long. The request wasn\'t sent to the Actor, and nothing was charged.',
 };
 
 const toPlainText = (markdown) => markdown.replace(/\*\*/g, '');
@@ -52,7 +52,7 @@ const getErrorMessage = (err) => {
 const getStaleEndpointMessage = (endpointValue) => `The endpoint "${endpointValue}" isn't in this Actor's OpenAPI definition. `
     + 'Choose the endpoint again, or use **Custom path**.';
 
-const getNoOpenApiMessage = (actorId) => 'This Actor doesn\'t document its endpoints. Choose **Custom path**, and find the method '
+const getNoOpenApiMessage = (actorId) => 'This Actor doesn\'t document its endpoints. Choose **Custom path** and find the method '
     + `and path in the Actor's [README](https://console.apify.com/actors/${encodeURIComponent(actorId)}/information/latest/readme).`;
 
 const HTTP_METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'];
@@ -527,12 +527,12 @@ const toNumber = (value) => {
 const convertScalar = (z, kind, value, name) => {
     if (kind === 'integer' || kind === 'number') {
         const number = toNumber(value);
-        if (!Number.isFinite(number)) throw invalidInput(z, `${name} must be a number, but it is "${value}".`);
-        if (kind === 'integer' && !Number.isInteger(number)) throw invalidInput(z, `${name} must be a whole number, but it is "${value}".`);
+        if (!Number.isFinite(number)) throw invalidInput(z, `${name} must be a number, but it's "${value}".`);
+        if (kind === 'integer' && !Number.isInteger(number)) throw invalidInput(z, `${name} must be a whole number, but it's "${value}".`);
         // A larger integer can't be sent exactly: 9007199254740993 would be sent as 9007199254740992.
         if (kind === 'integer' && !Number.isSafeInteger(number)) {
             throw invalidInput(z, `${name} must be a whole number between ${Number.MIN_SAFE_INTEGER} and ${Number.MAX_SAFE_INTEGER}, `
-                + `but it is "${value}".`);
+                + `but it's "${value}".`);
         }
         return number;
     }
@@ -541,7 +541,7 @@ const convertScalar = (z, kind, value, name) => {
         const text = String(value).trim().toLowerCase();
         if (TRUE_VALUES.includes(text)) return true;
         if (FALSE_VALUES.includes(text)) return false;
-        throw invalidInput(z, `${name} must be true or false, but it is "${value}".`);
+        throw invalidInput(z, `${name} must be true or false, but it's "${value}".`);
     }
     // A mapped number or boolean, e.g. for a string ID. Servers such as pydantic don't take it as a string.
     return ['number', 'boolean'].includes(typeof value) ? String(value) : value;
@@ -636,12 +636,12 @@ const parseJsonBody = (z, value, label) => {
 const buildCustomRequest = (z, inputData) => {
     const rawMethod = inputData[FIELD_KEYS.customMethod];
     const method = isBlank(rawMethod) ? 'GET' : String(rawMethod).trim().toUpperCase();
-    if (!HTTP_METHODS.includes(method)) throw invalidInput(z, `"Method" must be one of ${HTTP_METHODS.join(', ')}, but it is "${rawMethod}".`);
+    if (!HTTP_METHODS.includes(method)) throw invalidInput(z, `"Method" must be one of ${HTTP_METHODS.join(', ')}, but it's "${rawMethod}".`);
 
     const rawPath = isBlank(inputData[FIELD_KEYS.customPath]) ? '' : String(inputData[FIELD_KEYS.customPath]).trim();
     // The host is never editable: a full URL or a protocol-relative `//host` path is refused, not sent anywhere.
     if (/^[a-z][a-z\d+.-]*:/i.test(rawPath) || rawPath.startsWith('//')) {
-        throw invalidInput(z, `"Path" must be a path on the Actor's server, e.g. /search, not a URL or host. It is "${rawPath}".`);
+        throw invalidInput(z, `"Path" must be a path on the Actor's server, e.g. /search, not a URL or host. It's "${rawPath}".`);
     }
     const path = `/${rawPath.replace(/^\/+/, '')}`;
 

@@ -85,7 +85,7 @@ describe('send server actor request', () => {
             const fields = await getInputFields({ actorId: '' });
 
             expect(getKeys(fields)).to.eql(['serverActorNotice', 'endpoint']);
-            expect(fields[0].helpText).to.equal('Select a Server Actor to see its endpoints. '
+            expect(fields[0].helpText).to.equal('Choose a Server Actor to see its endpoints. '
                 + 'An Actor mapped from an earlier step can only use **Custom path**.');
             expect(fields[1].choices.map(({ value }) => value)).to.eql(['__custom__']);
             expect(fields[1].dependsOn).to.eql(['actorId']);
@@ -521,21 +521,21 @@ describe('send server actor request', () => {
         it('refuses invalid values before sending anything', async () => {
             const actor = mockServerActor({ method: 'POST', path: '/items/1' });
             const cases = [
-                [{ body_name: 'Lamp', body_count: 'three' }, '"Count" must be a number, but it is "three".'],
-                [{ body_name: 'Lamp', body_count: '2.5' }, '"Count" must be a whole number, but it is "2.5".'],
-                [{ body_name: 'Lamp', body_active: 'maybe' }, '"Active" must be true or false, but it is "maybe".'],
+                [{ body_name: 'Lamp', body_count: 'three' }, '"Count" must be a number, but it\'s "three".'],
+                [{ body_name: 'Lamp', body_count: '2.5' }, '"Count" must be a whole number, but it\'s "2.5".'],
+                [{ body_name: 'Lamp', body_active: 'maybe' }, '"Active" must be true or false, but it\'s "maybe".'],
                 [{ body_name: 'Lamp', body_meta: '{color' }, '"Meta" isn\'t valid JSON'],
-                [{ body_name: 'Lamp', body_weights: { a: 'heavy' } }, '"a" in "Weights" must be a number, but it is "heavy".'],
+                [{ body_name: 'Lamp', body_weights: { a: 'heavy' } }, '"a" in "Weights" must be a number, but it\'s "heavy".'],
                 // Only decimal numbers: Number() would read these as 16, 3, 1000 and Infinity.
-                [{ body_name: 'Lamp', body_count: '0x10' }, '"Count" must be a number, but it is "0x10".'],
-                [{ body_name: 'Lamp', body_ratio: '0b11' }, '"Ratio" must be a number, but it is "0b11".'],
-                [{ body_name: 'Lamp', body_count: '1e3' }, '"Count" must be a number, but it is "1e3".'],
-                [{ body_name: 'Lamp', body_ratio: 'Infinity' }, '"Ratio" must be a number, but it is "Infinity".'],
+                [{ body_name: 'Lamp', body_count: '0x10' }, '"Count" must be a number, but it\'s "0x10".'],
+                [{ body_name: 'Lamp', body_ratio: '0b11' }, '"Ratio" must be a number, but it\'s "0b11".'],
+                [{ body_name: 'Lamp', body_count: '1e3' }, '"Count" must be a number, but it\'s "1e3".'],
+                [{ body_name: 'Lamp', body_ratio: 'Infinity' }, '"Ratio" must be a number, but it\'s "Infinity".'],
                 // A larger integer would be sent as a different number, e.g. 9007199254740993 as …992.
                 [{ body_name: 'Lamp', body_count: '9007199254740993' }, '"Count" must be a whole number between -9007199254740991 and '
-                    + '9007199254740991, but it is "9007199254740993".'],
+                    + '9007199254740991, but it\'s "9007199254740993".'],
                 [{ body_name: 'Lamp', body_ids: ['1', 2 ** 53] }, '"IDs" must be a whole number between -9007199254740991 and '
-                    + '9007199254740991, but it is "9007199254740992".'],
+                    + '9007199254740991, but it\'s "9007199254740992".'],
                 // Required fields can be empty at run time, when a mapped value is empty.
                 [{ body_name: 'Lamp', path_itemId: '' }, 'Fill in "Item ID".'],
                 [{ body_name: ' ' }, 'Fill in "Name".'],
@@ -765,7 +765,7 @@ describe('send server actor request', () => {
                 expect(error).to.include({
                     name: 'AppError',
                     code: 'Timeout',
-                    message: 'The Actor didn\'t answer in time. Zapier stops a step after 30 seconds, so this action supports only '
+                    message: 'The Actor didn\'t answer in time. Zapier stops a step after 30 seconds. This action supports only '
                         + 'Server Actors that answer within about 25 seconds. The request may still have been charged.',
                 });
                 expectNoRetryAdvice(error);
@@ -807,7 +807,7 @@ describe('send server actor request', () => {
                 expect(error).to.include({
                     name: 'AppError',
                     code: 'LookupTimeout',
-                    message: 'Looking up the Actor on Apify took too long, so the request wasn\'t sent to the Actor and nothing was charged.',
+                    message: 'Looking up the Actor took too long. The request wasn\'t sent to the Actor, and nothing was charged.',
                 });
                 expect(actor.getCallCount()).to.equal(0);
             }).timeout(5000);
