@@ -89,8 +89,8 @@ module.exports = {
                 key: 'offset',
                 required: false,
                 type: 'integer',
-                helpText: 'Not used anymore. A search returns only the first page of results, so refine the query to find '
-                    + 'other Actors.',
+                helpText: 'Deprecated and ignored. A search returns only the first page of results, so refine the **Search query** '
+                    + 'to find other Actors.',
             },
         ],
 
