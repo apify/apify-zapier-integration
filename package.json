@@ -1,6 +1,6 @@
 {
   "name": "apify-zapier-integration",
-  "version": "5.1.0",
+  "version": "5.2.1",
   "description": "Apify integration for Zapier platform",
   "homepage": "https://apify.com/",
   "author": "Jakub Drobník <jakub.drobnik@apify.com>",
@@ -21,7 +21,7 @@
     "apify-client": "2.19.0",
     "dayjs": "^1.11.21",
     "lodash": "^4.17.21",
-    "zapier-platform-core": "19.0.0"
+    "zapier-platform-core": "19.4.0"
   },
   "devDependencies": {
     "chai": "^4.5.0",
@@ -32,14 +32,12 @@
     "eslint-plugin-promise": "^7.3.0",
     "mocha": "^12.0.1",
     "nock": "^14.0.16",
-    "zapier-platform-cli": "19.0.0",
-    "zapier-platform-schema": "19.0.0"
+    "zapier-platform-cli": "19.4.0",
+    "zapier-platform-schema": "19.4.0"
   },
   "overrides": {
     "zapier-platform-core": {
       "form-data": "^4.0.6"
-    },
-    "simple-git": "4.0.2",
-    "tar": "7.5.23"
+    }
   }
 }
