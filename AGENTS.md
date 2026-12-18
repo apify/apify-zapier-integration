@@ -197,7 +197,5 @@ exactly once:
   `zapier-platform-schema` and `zapier-platform-cli` (keep them on the same version), and skips Node
   majors. The `package.json` `overrides` (`zapier-platform-core` → `form-data`, `semver`;
   `zapier-platform-cli` → `semver@7`; top-level `tmp`) clear `npm audit` findings; check `npm audit`
-  before removing one. The CLI override is keyed `semver@7` so its semver 5/6 consumers stay on their
-  major. `tmp` is top-level because npm 10 (CI) ignores a nested override for `external-editor`'s
-  `tmp@^0.0.33`, and `npm ci` then fails on an out-of-sync lockfile.
+  before removing one.
 - `.zapierapprc` adds `node_modules/axios/dist/*.js` to the build bundle via `includeInBuild`.
