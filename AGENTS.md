@@ -195,6 +195,7 @@ exactly once:
   leave GitHub's `## What's Changed` heading out of the release body (it duplicates the heading).
 - Renovate (`renovate.json5`) opens weekly `chore:` PRs, groups `zapier-platform-core`,
   `zapier-platform-schema` and `zapier-platform-cli` (keep them on the same version), and skips Node
-  majors. The `package.json` `overrides` (`zapier-platform-core` → `form-data`) clear
-  `npm audit` findings; check `npm audit` before removing one.
+  majors. The `package.json` `overrides` (`zapier-platform-core` → `form-data`, `semver`;
+  `zapier-platform-cli` → `semver@7`; top-level `tmp`) clear `npm audit` findings; check `npm audit`
+  before removing one.
 - `.zapierapprc` adds `node_modules/axios/dist/*.js` to the build bundle via `includeInBuild`.
