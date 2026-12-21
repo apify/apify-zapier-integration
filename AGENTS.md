@@ -196,6 +196,10 @@ exactly once:
 - Renovate (`renovate.json5`) opens weekly `chore:` PRs, groups `zapier-platform-core`,
   `zapier-platform-schema` and `zapier-platform-cli` (keep them on the same version), and skips Node
   majors. The `package.json` `overrides` (`zapier-platform-core` → `form-data`, `semver`;
-  `zapier-platform-cli` → `semver@7`; top-level `tmp`) clear `npm audit` findings; check `npm audit`
-  before removing one.
+  `zapier-platform-cli` → `semver@7`; top-level `tmp`; and `minimatch` 11, `glob` 14 and `rimraf` 6
+  for dev tooling) clear `npm audit` findings; check `npm audit` before removing one. CI's npm 10
+  misses some override shapes that npm 12 applies, and then `npm ci` fails on a lockfile out of sync.
+  After changing `overrides`, regenerate the lockfile with `npx npm@10 install` and check that `npm ci`
+  passes with both npm 10 and npm 12. Key minimatch/glob overrides by major (`minimatch@9`) or parent
+  (`mocha`): eslint 8 and `filelist` still need minimatch 3/5.
 - `.zapierapprc` adds `node_modules/axios/dist/*.js` to the build bundle via `includeInBuild`.
